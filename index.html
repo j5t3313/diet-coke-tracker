@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E61A27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DC Tracker">
+<title>Diet Coke Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E61A27;--ink:#111;--paper:#F4F1EA}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#0b0b0b}
+body{font-family:Inter,system-ui,sans-serif;color:#f2f2f2;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.card{position:relative;overflow:hidden;border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:12px}
+.card>*{position:relative;z-index:1}
+.red{background:var(--red);color:#fff}
+.red::before{content:"";position:absolute;left:-40%;right:-40%;bottom:-150px;height:280px;border-radius:50%;background:rgba(255,255,255,.12);transform:rotate(-9deg);z-index:0}
+.dark{background:#161616;color:#f2f2f2}
+.paper{background:var(--paper);color:var(--ink)}
+.silver{background:linear-gradient(160deg,#EEF0F2 0%,#C7CCD1 60%,#AEB4BA 100%);color:var(--ink)}
+
+.kicker{font:800 12px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.display{font:400 96px/.88 Anton,Impact,sans-serif;text-transform:uppercase}
+.h{font:400 32px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.lede{font:600 18px/1.35 Inter,sans-serif}
+.foot{font:500 13px/1.4 Inter,sans-serif;opacity:.75}
+
+.hero .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:800 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;display:inline-block}
+.btn.solid{background:#fff;color:var(--red)}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+.updated{font:600 12px Inter,sans-serif;opacity:.8}
+.seg{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:999px;font:800 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.seg button.on{background:#fff;color:var(--red)}
+
+.lb{display:grid;grid-template-columns:22px 56px 1fr 74px;align-items:center;gap:10px;font:700 15px Inter,sans-serif}
+.lb i{font:400 24px/1 Anton,Impact,sans-serif;font-style:normal}
+.lb b{text-align:right;font:400 24px/1 Anton,Impact,sans-serif}
+.track{height:26px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+.paper .track,.silver .track{background:rgba(0,0,0,.07)}
+.fill{height:100%;border-radius:6px}
+.anim .fill{animation:fillw 1s cubic-bezier(.2,.8,.2,1) both}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:#fff;border-radius:14px;padding:14px;border-top:5px solid}
+.tname{font:400 22px Anton,Impact,sans-serif;text-transform:uppercase}
+.tbig{font:400 64px/.9 Anton,Impact,sans-serif;margin-top:6px}
+.tunit{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 10px;border-radius:999px;font:700 12px Inter,sans-serif;background:rgba(0,0,0,.06)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#9AA0A6}
+.pill.on i{background:#2BB24C}
+.pill.wait i{background:#E0A526}
+.tfoot{font:500 12px Inter,sans-serif;opacity:.65;margin-top:8px}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:700 12px Inter,sans-serif}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px}
+
+.streaks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.streaks .n{font:400 72px/.9 Anton,Impact,sans-serif}
+.streaks .l{font:800 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.streaks .s{font:500 13px Inter,sans-serif;opacity:.85;margin-top:4px}
+
+.habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.habit{background:rgba(255,255,255,.55);border-radius:14px;padding:14px}
+.habit h3{font:400 24px Anton,Impact,sans-serif;text-transform:uppercase;margin-bottom:6px}
+.habit dl{display:grid;grid-template-columns:1fr;gap:6px}
+.habit dt{font:800 10px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.55}
+.habit dd{font:700 14px/1.25 Inter,sans-serif}
+
+.feed{list-style:none;display:flex;flex-direction:column;gap:12px}
+.feed li{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start}
+.feed li>i{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.feed b{font-weight:800}
+.feed em{display:block;font-style:normal;font-size:12px;opacity:.6;margin-top:2px}
+.feed q{display:block;font-style:italic;font-size:13px;opacity:.85;margin-top:3px}
+
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .ax{font:600 10px Inter,sans-serif;fill:currentColor;opacity:.6}
+.chart .ax.today{opacity:1;font-weight:800}
+.chart .val{font:700 10px Inter,sans-serif;fill:currentColor}
+.chart .lbl{font:800 12px Inter,sans-serif}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.anim .draw{stroke-dashoffset:1;animation:draw 2s cubic-bezier(.4,0,.2,1) .2s forwards}
+.anim .grow{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+
+.closing{text-align:center;font:500 12px/1.5 Inter,sans-serif;opacity:.5;padding:8px 0 20px}
+
+@keyframes fillw{from{width:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const CONFIG = {
+  csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRfcvW9OYX5uZ-zjpKdDOqhdTMW8XJlxoAMF4XJ2nX0YBWYpyivgz68wA26AEim0viZ0P7O0tnKX3xx/pub?gid=1483603616&single=true&output=csv',
+  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeQOzX4z6_m_I4EhVAIBiKsto9oGYAOhi0tzEwjw8CIGz3Q_w/viewform',
+  year: 2027,
+  colors: {Shiv: '#E61A27', Cain: '#8E959D'},
+  fallbackColors: ['#E61A27', '#8E959D', '#E0A526', '#3F7CC4'],
+  refreshMinutes: 5
+};
+
+const DRINKS = {
+  'diet coke': 'Diet Coke',
+  'flavored varietal': 'Flavored Diet Coke',
+  'diet dr pepper / pibb / etc': 'Diet Dr Pepper & Co.',
+  'diet pepsi': 'Diet Pepsi',
+  'coke zero': 'Coke Zero',
+  'pepsi zero cal (max?)': 'Pepsi Zero',
+  'full fat coke': 'Full-Fat Coke'
+};
+const FORMATS = {
+  'can': 'Can',
+  'fountain': 'Fountain',
+  'bottle (plastic)': 'Plastic Bottle',
+  'bottle (glass or weird aluminum bottles)': 'Fancy Bottle',
+  'serving from larger bottle (eg 2-liter)': '2-Liter Pour',
+  'aspartame spritz': 'Aspartame Spritz',
+  'unknown': 'Mystery Vessel'
+};
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const INITIALS = 'JFMAMJJASOND';
+const WEEKDAYS = 'SMTWTFS';
+const WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+
+const app = document.getElementById('app');
+const state = {rows: [], metric: 'oz', updated: null, error: null, loading: true, animated: false};
+
+const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const num = n => Number.isInteger(+n) ? fmt(n) : fmt(n, 1);
+const pct = x => Math.round(x * 100) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words = n => Number.isInteger(n) && n >= 0 && n < 10 ? WORDS[n] : fmt(n);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n, one, many) => `${words(n)} ${n === 1 ? one : many}`;
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dayDiff = (a, b) => Math.round((startOfDay(b) - startOfDay(a)) / 86400000);
+const timeLabel = d => `${d.getHours() % 12 || 12}:${pad(d.getMinutes())} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+const minuteLabel = m => timeLabel(new Date(2000, 0, 1, Math.floor(m / 60), m % 60));
+const hourLabel = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+const metricWord = () => state.metric === 'oz' ? 'ounces' : 'drinks';
+
+function ago(d) {
+  const m = Math.round((Date.now() - d) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${plural(m, 'minute', 'minutes')} ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${plural(h, 'hour', 'hours')} ago`;
+  return `${plural(Math.round(h / 24), 'day', 'days')} ago`;
+}
+
+function personality(h) {
+  if (h < 10) return 'Breakfast of Champions';
+  if (h < 12) return 'The Mid-Morning Refill';
+  if (h < 15) return 'The Lunch Pairing';
+  if (h < 18) return 'The 3 PM Slump';
+  if (h < 21) return 'The Dinner Date';
+  return 'The Night Owl';
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+      } else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+    else if (c !== '\r') field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function parseDate(s) {
+  const m = String(s || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (m) return new Date(+m[3], +m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0));
+  const d = s ? new Date(s) : null;
+  return d && !isNaN(d) ? d : null;
+}
+
+function toRows(text) {
+  const table = parseCSV(text).filter(r => r.some(c => c.trim()));
+  if (!table.length) return [];
+  const head = table[0].map(h => h.trim().toLowerCase());
+  const col = (...keys) => head.findIndex(h => keys.some(k => h.includes(k)));
+  const c = {
+    ts: col('timestamp'), person: col('who'), drink: col('inferior', 'dc or'),
+    dt: col('date & time', 'date and time'), format: col('format'), oz: col('ounce'),
+    notes: col('note'), first: col('first beverage')
+  };
+  const get = (r, i) => i >= 0 ? (r[i] || '').trim() : '';
+  return table.slice(1).map(r => {
+    const dt = parseDate(get(r, c.dt)) || parseDate(get(r, c.ts));
+    const drinkRaw = get(r, c.drink);
+    const formatRaw = get(r, c.format) || 'Unknown';
+    const oz = get(r, c.oz).match(/[\d.]+/);
+    return {
+      person: get(r, c.person),
+      dt,
+      drink: DRINKS[drinkRaw.toLowerCase()] || drinkRaw.replace(/\b\w/g, ch => ch.toUpperCase()),
+      format: FORMATS[formatRaw.toLowerCase()] || formatRaw,
+      oz: oz ? parseFloat(oz[0]) : 0,
+      notes: get(r, c.notes).replace(/\s+/g, ' '),
+      first: get(r, c.first),
+      isDC: /^diet\b.*\bcoke\b/i.test(drinkRaw) || drinkRaw.toLowerCase() === 'flavored varietal'
+    };
+  }).filter(x => x.person && x.dt && x.dt.getFullYear() === CONFIG.year).sort((a, b) => a.dt - b.dt);
+}
+
+function compute() {
+  const now = new Date();
+  const yStart = new Date(CONFIG.year, 0, 1);
+  const yEnd = new Date(CONFIG.year, 11, 31);
+  const end = now < yStart ? yStart : now > yEnd ? yEnd : startOfDay(now);
+  const nDays = dayDiff(yStart, end) + 1;
+  const daysInYear = dayDiff(yStart, yEnd) + 1;
+  const days = Array.from({length: nDays}, (_, i) => addDays(yStart, i));
+  const names = [...new Set(state.rows.map(r => r.person))];
+  const people = names.map((name, i) => {
+    const rows = state.rows.filter(r => r.person === name);
+    const byDay = {};
+    rows.forEach(r => {
+      const k = key(r.dt);
+      byDay[k] = byDay[k] || {n: 0, oz: 0, rows: []};
+      byDay[k].n++;
+      byDay[k].oz += r.oz;
+      byDay[k].rows.push(r);
+    });
+    let co = 0, cn = 0;
+    const cumOz = [], cumDrinks = [];
+    days.forEach(d => { const b = byDay[key(d)]; if (b) { co += b.oz; cn += b.n; } cumOz.push(co); cumDrinks.push(cn); });
+    const hours = Array(24).fill(0);
+    rows.forEach(r => hours[r.dt.getHours()]++);
+    const peak = hours.indexOf(Math.max(...hours));
+    const fc = {};
+    rows.forEach(r => fc[r.format] = (fc[r.format] || 0) + 1);
+    const formats = Object.entries(fc).sort((a, b) => b[1] - a[1]);
+    const firsts = Object.values(byDay).map(b => Math.min(...b.rows.map(r => r.dt.getHours() * 60 + r.dt.getMinutes()))).sort((a, b) => a - b);
+    let best = 0, run = 0;
+    days.forEach(d => { if (byDay[key(d)]) { run++; best = Math.max(best, run); } else run = 0; });
+    let current = 0, cur = startOfDay(end);
+    if (!byDay[key(cur)]) cur = addDays(cur, -1);
+    while (cur >= yStart && byDay[key(cur)]) { current++; cur = addDays(cur, -1); }
+    const last = rows[rows.length - 1];
+    const today = byDay[key(now)] || {n: 0, oz: 0, rows: []};
+    return {
+      name,
+      color: CONFIG.colors[name] || CONFIG.fallbackColors[i % CONFIG.fallbackColors.length],
+      rows, drinks: rows.length, oz: rows.reduce((s, r) => s + r.oz, 0),
+      cumOz, cumDrinks, hours, peak, formats,
+      dcPct: rows.length ? rows.filter(r => r.isDC).length / rows.length : 0,
+      medFirst: firsts.length ? firsts[Math.floor(firsts.length / 2)] : null,
+      best, current, today, last,
+      daysSince: last ? dayDiff(last.dt, now) : null,
+      activeDays: Object.keys(byDay).length,
+      week: Array.from({length: 7}, (_, j) => { const d = addDays(startOfDay(now), j - 6); const b = byDay[key(d)]; return {date: d, n: b ? b.n : 0, oz: b ? b.oz : 0}; })
+    };
+  });
+  return {now, yStart, nDays, daysInYear, people};
+}
+
+const val = p => state.metric === 'oz' ? p.oz : p.drinks;
+const legend = C => `<div class="legend">${C.people.map(p => `<span><i style="background:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div>`;
+
+function heroCard(C) {
+  const inYear = C.now.getFullYear() === CONFIG.year;
+  const sub = inYear ? `Day ${C.nDays} of ${C.daysInYear}` : C.now > new Date(CONFIG.year, 11, 31) ? 'Final standings' : 'The season starts January 1';
+  return `<section class="card red hero">
+    <div class="kicker">Diet Coke Tracker</div>
+    <h1 class="display">${CONFIG.year}</h1>
+    <p class="lede">${sub}</p>
+    <div class="row">
+      ${CONFIG.formUrl ? `<a class="btn solid" href="${esc(CONFIG.formUrl)}" target="_blank" rel="noopener">Log a drink</a>` : ''}
+      <button class="btn ghost" data-action="refresh">${state.loading ? 'Loading' : 'Refresh'}</button>
+      <span class="updated">${state.updated ? `Updated at ${timeLabel(state.updated)}` : ''}</span>
+    </div>
+    <div class="seg"><button data-metric="oz" class="${state.metric === 'oz' ? 'on' : ''}">Ounces</button><button data-metric="drinks" class="${state.metric === 'drinks' ? 'on' : ''}">Drinks</button></div>
+  </section>`;
+}
+
+function leaderCard(C) {
+  const sorted = [...C.people].sort((a, b) => val(b) - val(a));
+  const max = Math.max(1, ...sorted.map(val));
+  let caption = '';
+  if (sorted.length > 1) {
+    const diff = val(sorted[0]) - val(sorted[1]);
+    caption = diff > 0 ? `${esc(sorted[0].name)} leads by ${num(Math.round(diff * 10) / 10)} ${metricWord()}.` : 'Dead even at the top.';
+  }
+  const totalOz = C.people.reduce((s, p) => s + p.oz, 0), totalN = C.people.reduce((s, p) => s + p.drinks, 0);
+  return `<section class="card dark">
+    <div class="kicker">Standings</div>
+    <h2 class="h">The leaderboard</h2>
+    ${sorted.map((p, i) => `<div class="lb"><i>${i + 1}</i><span>${esc(p.name)}</span><div class="track"><div class="fill" style="width:${val(p) / max * 100}%;background:${p.color}"></div></div><b>${num(Math.round(val(p)))}</b></div>`).join('')}
+    ${caption ? `<p class="lede">${caption}</p>` : ''}
+    <p class="foot">Together you've logged ${fmt(totalN)} ${totalN === 1 ? 'drink' : 'drinks'} and ${fmt(Math.round(totalOz))} ounces this year.</p>
+  </section>`;
+}
+
+function todayCard(C) {
+  const tile = p => {
+    let cls = '', status = 'Not started yet';
+    if (p.today.n) { cls = 'on'; status = 'On the board'; }
+    else if (p.daysSince === 1) { cls = 'wait'; status = 'Nothing yet today'; }
+    else if (p.daysSince != null) status = `Quiet for ${plural(p.daysSince, 'day', 'days')}`;
+    return `<div class="tile" style="border-top-color:${p.color}">
+      <div class="tname">${esc(p.name)}</div>
+      <div class="tbig">${p.today.n}</div>
+      <div class="tunit">${p.today.n === 1 ? 'drink' : 'drinks'} today, ${num(Math.round(p.today.oz * 10) / 10)} oz</div>
+      <div class="pill ${cls}"><i></i>${status}</div>
+      <div class="tfoot">${p.last ? `Last sip ${ago(p.last.dt)}` : 'No logs yet'}</div>
+    </div>`;
+  };
+  return `<section class="card paper">
+    <div class="kicker">Today</div>
+    <div class="tiles">${C.people.map(tile).join('')}</div>
+  </section>`;
+}
+
+function raceChart(C) {
+  const n = C.nDays;
+  const series = C.people.map(p => ({p, v: state.metric === 'oz' ? p.cumOz : p.cumDrinks}));
+  const W = 340, H = 230, pt = 12, pb = 22, pr = 60;
+  const max = Math.max(1, ...series.flatMap(s => s.v));
+  const X = i => n < 2 ? 0 : i / (n - 1) * (W - pr);
+  const Y = v => pt + (1 - v / max) * (H - pt - pb);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart">`;
+  for (let m = 0; m < 12; m++) {
+    const i = dayDiff(C.yStart, new Date(CONFIG.year, m, 1));
+    if (i >= n) break;
+    s += `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".08"/><text x="${X(i) + 2}" y="${H - 6}" class="ax">${INITIALS[m]}</text>`;
+  }
+  const labels = [];
+  series.forEach(({p, v}) => {
+    const d = n < 2 ? `M0 ${Y(v[0])} L${W - pr} ${Y(v[0])}` : v.map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join('');
+    s += `<path d="${d}" pathLength="1" fill="none" stroke="${p.color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="draw"/>`;
+    labels.push({y: Y(v[v.length - 1]), text: p.name, color: p.color});
+  });
+  labels.sort((a, b) => a.y - b.y).forEach((l, i, a) => { if (i && l.y - a[i - 1].y < 15) l.y = a[i - 1].y + 15; });
+  labels.forEach(l => s += `<text x="${W - pr + 8}" y="${l.y + 4}" class="lbl" fill="${l.color}">${esc(l.text)}</text>`);
+  return s + '</svg>';
+}
+
+function raceCard(C) {
+  return `<section class="card dark">
+    <div class="kicker">The race</div>
+    <h2 class="h">Cumulative ${metricWord()}</h2>
+    ${raceChart(C)}
+  </section>`;
+}
+
+function weekChart(C) {
+  const W = 340, H = 170, base = H - 22, gw = W / 7, k = Math.max(1, C.people.length), gap = 3;
+  const bw = Math.min(18, (gw - 10 - gap * (k - 1)) / k);
+  const v = w => state.metric === 'oz' ? w.oz : w.n;
+  const max = Math.max(1, ...C.people.flatMap(p => p.week.map(v)));
+  const todayKey = key(C.now);
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="chart">`;
+  for (let i = 0; i < 7; i++) {
+    const x0 = i * gw + (gw - (bw * k + gap * (k - 1))) / 2;
+    C.people.forEach((p, j) => {
+      const w = p.week[i], h = v(w) / max * (base - 16), x = x0 + j * (bw + gap);
+      if (h > 0) s += `<rect class="grow" style="animation-delay:${i * .04}s" x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="3" fill="${p.color}"/>`;
+      if (state.metric === 'drinks' && w.n) s += `<text x="${x + bw / 2}" y="${base - h - 4}" text-anchor="middle" class="val">${w.n}</text>`;
+    });
+    const d = C.people[0] ? C.people[0].week[i].date : addDays(startOfDay(C.now), i - 6);
+    s += `<text x="${i * gw + gw / 2}" y="${H - 4}" text-anchor="middle" class="ax ${key(d) === todayKey ? 'today' : ''}">${key(d) === todayKey ? 'Today' : WEEKDAYS[d.getDay()]}</text>`;
+  }
+  return s + '</svg>';
+}
+
+function weekCard(C) {
+  return `<section class="card paper">
+    <div class="kicker">Last seven days</div>
+    <h2 class="h">This week</h2>
+    ${legend(C)}
+    ${weekChart(C)}
+  </section>`;
+}
+
+function streakCard(C) {
+  return `<section class="card red">
+    <div class="kicker">Streaks</div>
+    <div class="streaks">${C.people.map(p => `<div>
+      <div class="kicker">${esc(p.name)}</div>
+      <div class="n">${p.current}</div>
+      <div class="l">${p.current === 1 ? 'day' : 'days'} in a row</div>
+      <div class="s">Best this year: ${plural(p.best, 'day', 'days')}. Logged on ${p.activeDays} of ${C.nDays} days.</div>
+    </div>`).join('')}</div>
+  </section>`;
+}
+
+function habitsCard(C) {
+  return `<section class="card silver">
+    <div class="kicker">Habits so far</div>
+    <div class="habits">${C.people.map(p => `<div class="habit" style="border-top:5px solid ${p.color}">
+      <h3>${esc(p.name)}</h3>
+      <dl>
+        <dt>Personality</dt><dd>${p.drinks ? personality(p.peak) : 'TBD'}</dd>
+        <dt>Loyalty</dt><dd>${pct(p.dcPct)} actual Diet Coke</dd>
+        <dt>Top format</dt><dd>${p.formats[0] ? `${esc(p.formats[0][0])} (${pct(p.formats[0][1] / p.drinks)})` : 'TBD'}</dd>
+        <dt>Peak hour</dt><dd>${p.drinks ? hourLabel(p.peak) : 'TBD'}</dd>
+        <dt>Typical first sip</dt><dd>${p.medFirst != null ? minuteLabel(p.medFirst) : 'TBD'}</dd>
+      </dl>
+    </div>`).join('')}</div>
+  </section>`;
+}
+
+function feedCard(C) {
+  const colors = Object.fromEntries(C.people.map(p => [p.name, p.color]));
+  const recent = state.rows.slice(-12).reverse();
+  return `<section class="card dark">
+    <div class="kicker">Recent activity</div>
+    <ul class="feed">${recent.map(r => `<li><i style="background:${colors[r.person]}"></i><div><b>${esc(r.person)}</b> had a ${esc(r.drink)}<em>${esc(r.format)}, ${num(r.oz)} oz, ${ago(r.dt)}</em>${r.notes ? `<q>${esc(r.notes)}</q>` : ''}</div></li>`).join('')}</ul>
+  </section>`;
+}
+
+function messageCard(title, text) {
+  return `<section class="card paper"><h2 class="h">${title}</h2><p class="lede">${text}</p></section>`;
+}
+
+function render() {
+  const C = compute();
+  let html = heroCard(C);
+  if (state.error) html += messageCard('Something went wrong', esc(state.error));
+  else if (!state.loading && !state.rows.length) html += messageCard(`No Diet Cokes yet`, `Nothing has been logged for ${CONFIG.year} so far. Somebody crack a can.`);
+  else if (state.rows.length) html += leaderCard(C) + todayCard(C) + raceCard(C) + weekCard(C) + streakCard(C) + habitsCard(C) + feedCard(C);
+  html += `<p class="closing">Data comes straight from the Google Form and refreshes every ${words(CONFIG.refreshMinutes)} minutes.</p>`;
+  app.innerHTML = html;
+  if (!state.animated && state.rows.length) {
+    state.animated = true;
+    app.classList.add('anim');
+    setTimeout(() => app.classList.remove('anim'), 3500);
+  }
+}
+
+async function load() {
+  state.loading = true;
+  render();
+  if (!CONFIG.csvUrl || CONFIG.csvUrl.startsWith('PASTE')) {
+    state.error = 'Add the published CSV link to CONFIG.csvUrl at the top of the script.';
+    state.loading = false;
+    render();
+    return;
+  }
+  try {
+    const sep = CONFIG.csvUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${CONFIG.csvUrl}${sep}_=${Date.now()}`, {cache: 'no-store'});
+    if (!res.ok) throw new Error(`the sheet returned HTTP ${res.status}`);
+    state.rows = toRows(await res.text());
+    state.updated = new Date();
+    state.error = null;
+  } catch (e) {
+    state.error = `Couldn't load the sheet: ${e.message}. Check that the CSV link is published and try again.`;
+  }
+  state.loading = false;
+  render();
+}
+
+app.addEventListener('click', e => {
+  const m = e.target.closest('[data-metric]');
+  if (m) { state.metric = m.dataset.metric; render(); return; }
+  if (e.target.closest('[data-action=refresh]')) load();
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+setInterval(load, CONFIG.refreshMinutes * 60000);
+load();
+</script>
+</body>
+</html>
