@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DC Tracker">
 <title>Diet Coke Tracker</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -113,6 +116,7 @@ const CONFIG = {
   csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRfcvW9OYX5uZ-zjpKdDOqhdTMW8XJlxoAMF4XJ2nX0YBWYpyivgz68wA26AEim0viZ0P7O0tnKX3xx/pub?gid=1483603616&single=true&output=csv',
   formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeQOzX4z6_m_I4EhVAIBiKsto9oGYAOhi0tzEwjw8CIGz3Q_w/viewform',
   year: 2027,
+  asOf: null,
   colors: {Shiv: '#E61A27', Cain: '#8E959D'},
   fallbackColors: ['#E61A27', '#8E959D', '#E0A526', '#3F7CC4'],
   refreshMinutes: 5
@@ -151,6 +155,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const words = n => Number.isInteger(n) && n >= 0 && n < 10 ? WORDS[n] : fmt(n);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const plural = (n, one, many) => `${words(n)} ${n === 1 ? one : many}`;
+const nowDate = () => CONFIG.asOf ? new Date(CONFIG.asOf) : new Date();
 const pad = n => String(n).padStart(2, '0');
 const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -162,7 +167,7 @@ const hourLabel = h => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 const metricWord = () => state.metric === 'oz' ? 'ounces' : 'drinks';
 
 function ago(d) {
-  const m = Math.round((Date.now() - d) / 60000);
+  const m = Math.round((nowDate() - d) / 60000);
   if (m < 1) return 'just now';
   if (m < 60) return `${plural(m, 'minute', 'minutes')} ago`;
   const h = Math.round(m / 60);
@@ -234,7 +239,7 @@ function toRows(text) {
 }
 
 function compute() {
-  const now = new Date();
+  const now = nowDate();
   const yStart = new Date(CONFIG.year, 0, 1);
   const yEnd = new Date(CONFIG.year, 11, 31);
   const end = now < yStart ? yStart : now > yEnd ? yEnd : startOfDay(now);
@@ -473,6 +478,13 @@ function render() {
 async function load() {
   state.loading = true;
   render();
+  if (typeof window.EMBEDDED_CSV === 'string') {
+    state.rows = toRows(window.EMBEDDED_CSV);
+    state.updated = new Date();
+    state.loading = false;
+    render();
+    return;
+  }
   if (!CONFIG.csvUrl || CONFIG.csvUrl.startsWith('PASTE')) {
     state.error = 'Add the published CSV link to CONFIG.csvUrl at the top of the script.';
     state.loading = false;
