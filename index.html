@@ -43,10 +43,14 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .seg button{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:999px;font:800 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .seg button.on{background:#fff;color:var(--red)}
 
-.lb{display:grid;grid-template-columns:22px 56px 1fr 74px;align-items:center;gap:10px;font:700 15px Inter,sans-serif}
-.lb i{font:400 24px/1 Anton,Impact,sans-serif;font-style:normal}
-.lb b{text-align:right;font:400 24px/1 Anton,Impact,sans-serif}
-.track{height:26px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
+.lb{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}
+.lb-top{display:flex;align-items:baseline;gap:10px}
+.lb-rank{font:800 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.12)}
+.lb-name{flex:1;font:400 26px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+.lb-val{font:400 40px/1 Anton,Impact,sans-serif}
+.lb-val small{font:800 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-left:5px;opacity:.75}
+.lb-sub{font:500 13px Inter,sans-serif;opacity:.7}
+.track{height:14px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden}
 .paper .track,.silver .track{background:rgba(0,0,0,.07)}
 .fill{height:100%;border-radius:6px}
 .anim .fill{animation:fillw 1s cubic-bezier(.2,.8,.2,1) both}
@@ -303,18 +307,29 @@ function heroCard(C) {
 function leaderCard(C) {
   const sorted = [...C.people].sort((a, b) => val(b) - val(a));
   const max = Math.max(1, ...sorted.map(val));
-  let caption = '';
-  if (sorted.length > 1) {
-    const diff = val(sorted[0]) - val(sorted[1]);
-    caption = diff > 0 ? `${esc(sorted[0].name)} leads by ${num(Math.round(diff * 10) / 10)} ${metricWord()}.` : 'Dead even at the top.';
+  const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
+  const oz = p => Math.round(p.oz * 10) / 10;
+  let caption;
+  if (sorted.length === 1) caption = `${esc(sorted[0].name)} is the only one on the board so far.`;
+  else {
+    const diff = Math.round((val(sorted[0]) - val(sorted[1])) * 10) / 10;
+    caption = diff > 0 ? `${esc(sorted[0].name)} leads by ${state.metric === 'oz' ? `${num(diff)} ounces` : plural(diff, 'drink', 'drinks')}.` : 'Dead even at the top.';
   }
-  const totalOz = C.people.reduce((s, p) => s + p.oz, 0), totalN = C.people.reduce((s, p) => s + p.drinks, 0);
+  const row = (p, i) => {
+    const main = state.metric === 'oz' ? `${num(oz(p))}<small>oz</small>` : `${p.drinks}<small>${p.drinks === 1 ? 'drink' : 'drinks'}</small>`;
+    const other = state.metric === 'oz' ? plural(p.drinks, 'drink', 'drinks') : `${num(oz(p))} oz`;
+    return `<div class="lb">
+      <div class="lb-top"><span class="lb-rank">${ordinal(i + 1)}</span><span class="lb-name">${esc(p.name)}</span><span class="lb-val">${main}</span></div>
+      <div class="track"><div class="fill" style="width:${val(p) / max * 100}%;background:${p.color}"></div></div>
+      <div class="lb-sub">${cap(other)} over ${plural(p.activeDays, 'day', 'days')}</div>
+    </div>`;
+  };
   return `<section class="card dark">
-    <div class="kicker">Standings</div>
-    <h2 class="h">The leaderboard</h2>
-    ${sorted.map((p, i) => `<div class="lb"><i>${i + 1}</i><span>${esc(p.name)}</span><div class="track"><div class="fill" style="width:${val(p) / max * 100}%;background:${p.color}"></div></div><b>${num(Math.round(val(p)))}</b></div>`).join('')}
-    ${caption ? `<p class="lede">${caption}</p>` : ''}
-    <p class="foot">Together you've logged ${fmt(totalN)} ${totalN === 1 ? 'drink' : 'drinks'} and ${fmt(Math.round(totalOz))} ounces this year.</p>
+    <div class="kicker">Standings by ${metricWord()}</div>
+    <h2 class="h">Who's winning</h2>
+    <p class="lede">${caption}</p>
+    <div>${sorted.map(row).join('')}</div>
+    <p class="foot">Switch between ounces and drinks with the toggle at the top.</p>
   </section>`;
 }
 
