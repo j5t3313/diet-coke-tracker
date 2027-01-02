@@ -37,12 +37,15 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lede{font:600 18px/1.35 Inter,sans-serif}
 .foot{font:500 13px/1.4 Inter,sans-serif;opacity:.75}
 
-.hero .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero{align-items:center;text-align:center}
+.hero::before{display:none}
+.hero .ribbon{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%;z-index:0;pointer-events:none}
+.hero .row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .btn{border:0;border-radius:999px;padding:10px 16px;font:800 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;display:inline-block}
 .btn.solid{background:#fff;color:var(--red)}
 .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
 .updated{font:600 12px Inter,sans-serif;opacity:.8}
-.seg{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
+.seg{display:inline-flex;align-self:center;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:999px;font:800 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .seg button.on{background:#fff;color:var(--red)}
 
@@ -78,6 +81,17 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .streaks .l{font:800 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
 .streaks .s{font:500 13px Inter,sans-serif;opacity:.85;margin-top:4px}
 
+.loyalty{display:flex;flex-direction:column;gap:10px}
+.loyal{background:rgba(255,255,255,.55);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.loyal-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.loyal-pct{font:400 44px/1 Anton,Impact,sans-serif}
+.loyal-pct small{font:800 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-left:5px;opacity:.65}
+.betray{display:flex;flex-wrap:wrap;gap:6px}
+.betray span{font:600 12px Inter,sans-serif;background:rgba(0,0,0,.07);padding:4px 9px;border-radius:999px}
+.excuse{background:#fff;border-radius:10px;padding:10px 12px;border-left:4px solid var(--red)}
+.excuse q{display:block;font:700 15px/1.3 Inter,sans-serif;font-style:italic;margin-top:5px}
+.excuse q.none{font-style:normal;opacity:.6}
+.excuse em{display:block;font:500 12px Inter,sans-serif;font-style:normal;opacity:.6;margin-top:4px}
 .habits{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .habit{background:rgba(255,255,255,.55);border-radius:14px;padding:14px}
 .habit h3{font:400 24px Anton,Impact,sans-serif;text-transform:uppercase;margin-bottom:6px}
@@ -297,15 +311,18 @@ function heroCard(C) {
   const inYear = C.now.getFullYear() === CONFIG.year;
   const sub = inYear ? `Day ${C.nDays} of ${C.daysInYear}` : C.now > new Date(CONFIG.year, 11, 31) ? 'Final standings' : 'The season starts January 1';
   return `<section class="card red hero">
+    <svg class="ribbon" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 92 C120 150 255 138 400 18 L400 200 L0 200 Z" fill="rgba(255,255,255,.12)"/>
+    </svg>
     <div class="kicker">Diet Coke Tracker</div>
     <h1 class="display">${CONFIG.year}</h1>
     <p class="lede">${sub}</p>
     <div class="row">
       ${CONFIG.formUrl ? `<a class="btn solid" href="${esc(CONFIG.formUrl)}" target="_blank" rel="noopener">Log a drink</a>` : ''}
       <button class="btn ghost" data-action="refresh">${state.loading ? 'Loading' : 'Refresh'}</button>
-      <span class="updated">${state.updated ? `Updated at ${timeLabel(state.updated)}` : ''}</span>
     </div>
     <div class="seg"><button data-metric="oz" class="${state.metric === 'oz' ? 'on' : ''}">Ounces</button><button data-metric="drinks" class="${state.metric === 'drinks' ? 'on' : ''}">Drinks</button></div>
+    ${state.updated ? `<span class="updated">Updated at ${timeLabel(state.updated)}</span>` : ''}
   </section>`;
 }
 
@@ -359,23 +376,36 @@ function todayCard(C) {
 }
 
 function raceChart(C) {
-  const n = C.nDays;
-  const series = C.people.map(p => ({p, v: state.metric === 'oz' ? p.cumOz : p.cumDrinks}));
+  const t0 = C.yStart.getTime();
+  const t1 = Math.min(C.now.getTime(), new Date(CONFIG.year, 11, 31, 23, 59, 59).getTime());
+  const span = Math.max(3600000, t1 - t0);
+  const spanDays = span / 86400000;
   const W = 340, H = 230, pt = 12, pb = 22, pr = 60;
-  const max = Math.max(1, ...series.flatMap(s => s.v));
-  const X = i => n < 2 ? 0 : i / (n - 1) * (W - pr);
+  const step = r => state.metric === 'oz' ? r.oz : 1;
+  const series = C.people.map(p => {
+    let total = 0;
+    const pts = [[t0, 0]];
+    p.rows.forEach(r => { const t = r.dt.getTime(); pts.push([t, total]); total += step(r); pts.push([t, total]); });
+    pts.push([t0 + span, total]);
+    return {p, pts, total};
+  });
+  const max = Math.max(1, ...series.map(s => s.total));
+  const X = t => (t - t0) / span * (W - pr);
   const Y = v => pt + (1 - v / max) * (H - pt - pb);
   let s = `<svg viewBox="0 0 ${W} ${H}" class="chart">`;
-  for (let m = 0; m < 12; m++) {
-    const i = dayDiff(C.yStart, new Date(CONFIG.year, m, 1));
-    if (i >= n) break;
-    s += `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".08"/><text x="${X(i) + 2}" y="${H - 6}" class="ax">${INITIALS[m]}</text>`;
+  const tick = (t, label) => s += `<line x1="${X(t)}" x2="${X(t)}" y1="${pt}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".08"/><text x="${X(t) + 2}" y="${H - 6}" class="ax">${label}</text>`;
+  if (spanDays <= 14) {
+    for (let d = 0; d < Math.ceil(spanDays); d++) tick(addDays(C.yStart, d).getTime(), d === 0 ? `${MONTHS[0].slice(0, 3)} 1` : d + 1);
+  } else if (spanDays <= 62) {
+    for (let d = 0; d < spanDays; d += 7) { const dt = addDays(C.yStart, d); tick(dt.getTime(), `${MONTHS[dt.getMonth()].slice(0, 3)} ${dt.getDate()}`); }
+  } else {
+    for (let m = 0; m < 12; m++) { const t = new Date(CONFIG.year, m, 1).getTime(); if (t > t0 + span) break; tick(t, INITIALS[m]); }
   }
   const labels = [];
-  series.forEach(({p, v}) => {
-    const d = n < 2 ? `M0 ${Y(v[0])} L${W - pr} ${Y(v[0])}` : v.map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join('');
+  series.forEach(({p, pts, total}) => {
+    const d = pts.map(([t, v], i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
     s += `<path d="${d}" pathLength="1" fill="none" stroke="${p.color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="draw"/>`;
-    labels.push({y: Y(v[v.length - 1]), text: p.name, color: p.color});
+    labels.push({y: Y(total), text: p.name, color: p.color});
   });
   labels.sort((a, b) => a.y - b.y).forEach((l, i, a) => { if (i && l.y - a[i - 1].y < 15) l.y = a[i - 1].y + 15; });
   labels.forEach(l => s += `<text x="${W - pr + 8}" y="${l.y + 4}" class="lbl" fill="${l.color}">${esc(l.text)}</text>`);
@@ -387,6 +417,7 @@ function raceCard(C) {
     <div class="kicker">The race</div>
     <h2 class="h">Cumulative ${metricWord()}</h2>
     ${raceChart(C)}
+    ${C.nDays <= 31 ? '<p class="foot">Each step up is a logged drink.</p>' : ''}
   </section>`;
 }
 
@@ -431,6 +462,32 @@ function streakCard(C) {
   </section>`;
 }
 
+function loyaltyCard(C) {
+  const block = p => {
+    const non = p.rows.filter(r => !r.isDC);
+    const dc = p.drinks - non.length;
+    const counts = {};
+    non.forEach(r => counts[r.drink] = (counts[r.drink] || 0) + 1);
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const lb = non[non.length - 1];
+    const excuse = lb
+      ? `${lb.notes ? `<q>${esc(lb.notes)}</q>` : '<q class="none">No excuse given.</q>'}<em>${esc(lb.drink)}, ${esc(lb.format.toLowerCase())}, ${ago(lb.dt)}</em>`
+      : '<q class="none">No betrayals yet. Perfect loyalty so far.</q>';
+    return `<div class="loyal" style="border-top:5px solid ${p.color}">
+      <div class="loyal-top"><span class="lb-name">${esc(p.name)}</span><span class="loyal-pct">${p.drinks ? pct(p.dcPct) : 'TBD'}<small>Diet Coke</small></span></div>
+      <div class="track"><div class="fill" style="width:${p.dcPct * 100}%;background:${p.color}"></div></div>
+      <div class="lb-sub">Actual Diet Coke: ${dc} of ${plural(p.drinks, 'drink', 'drinks')}.</div>
+      ${top.length ? `<div class="betray">${top.map(([n, c]) => `<span>${esc(n)} <b>${c}</b></span>`).join('')}</div>` : ''}
+      <div class="excuse"><div class="kicker">Latest excuse for betrayal</div>${excuse}</div>
+    </div>`;
+  };
+  return `<section class="card silver">
+    <div class="kicker">Brand loyalty</div>
+    <h2 class="h">Loyalty score</h2>
+    <div class="loyalty">${[...C.people].sort((a, b) => b.dcPct - a.dcPct).map(block).join('')}</div>
+  </section>`;
+}
+
 function habitsCard(C) {
   return `<section class="card silver">
     <div class="kicker">Habits so far</div>
@@ -438,7 +495,6 @@ function habitsCard(C) {
       <h3>${esc(p.name)}</h3>
       <dl>
         <dt>Personality</dt><dd>${p.drinks ? personality(p.peak) : 'TBD'}</dd>
-        <dt>Loyalty</dt><dd>${pct(p.dcPct)} actual Diet Coke</dd>
         <dt>Top format</dt><dd>${p.formats[0] ? `${esc(p.formats[0][0])} (${pct(p.formats[0][1] / p.drinks)})` : 'TBD'}</dd>
         <dt>Peak hour</dt><dd>${p.drinks ? hourLabel(p.peak) : 'TBD'}</dd>
         <dt>Typical first sip</dt><dd>${p.medFirst != null ? minuteLabel(p.medFirst) : 'TBD'}</dd>
@@ -465,7 +521,7 @@ function render() {
   let html = heroCard(C);
   if (state.error) html += messageCard('Something went wrong', esc(state.error));
   else if (!state.loading && !state.rows.length) html += messageCard(`No Diet Cokes yet`, `Nothing has been logged for ${CONFIG.year} so far. Somebody crack a can.`);
-  else if (state.rows.length) html += leaderCard(C) + todayCard(C) + raceCard(C) + weekCard(C) + streakCard(C) + habitsCard(C) + feedCard(C);
+  else if (state.rows.length) html += leaderCard(C) + todayCard(C) + raceCard(C) + weekCard(C) + loyaltyCard(C) + streakCard(C) + habitsCard(C) + feedCard(C);
   html += `<p class="closing">Data comes straight from the Google Form and refreshes every ${words(CONFIG.refreshMinutes)} minutes.</p>`;
   app.innerHTML = html;
   if (!state.animated && state.rows.length) {
